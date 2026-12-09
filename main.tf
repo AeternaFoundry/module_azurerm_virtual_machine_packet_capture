@@ -23,5 +23,14 @@ resource "azurerm_virtual_machine_packet_capture" "virtual_machine_packet_captur
       remote_port       = filter.value.remote_port
     }
   }
+
+  dynamic "timeouts" {
+    for_each = each.value.timeouts != null ? [each.value.timeouts] : []
+    content {
+      create = timeouts.value.create
+      delete = timeouts.value.delete
+      read   = timeouts.value.read
+    }
+  }
 }
 

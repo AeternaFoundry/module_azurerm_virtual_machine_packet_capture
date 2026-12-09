@@ -18,6 +18,10 @@ Optional:
         - protocol (required)
         - remote_ip_address (optional)
         - remote_port (optional)
+    - timeouts (block):
+        - create (optional)
+        - delete (optional)
+        - read (optional)
 EOT
 
   type = map(object({
@@ -38,6 +42,11 @@ EOT
       remote_ip_address = optional(string)
       remote_port       = optional(string)
     })))
+    timeouts = optional(object({
+      create = optional(string)
+      delete = optional(string)
+      read   = optional(string)
+    }))
   }))
   validation {
     condition = alltrue([
