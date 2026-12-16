@@ -59,6 +59,22 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.virtual_machine_packet_captures : (
+        can(regex("^(/[^/]+/[^/]+)+$", v.network_watcher_id))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.virtual_machine_packet_captures : (
+        (can(regex("^(/[^/]+/[^/]+)+$", v.virtual_machine_id)))
+      )
+    ])
+    error_message = "any of: must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.virtual_machine_packet_captures : (
         v.maximum_capture_duration_in_seconds == null || (v.maximum_capture_duration_in_seconds >= 1 && v.maximum_capture_duration_in_seconds <= 18000)
       )
     ])
@@ -75,11 +91,18 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.virtual_machine_packet_captures : (
+        v.storage_location.storage_account_id == null || (can(regex("^(/[^/]+/[^/]+)+$", v.storage_location.storage_account_id)))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.virtual_machine_packet_captures : (
         v.filter == null || alltrue([for item in v.filter : (contains(["Any", "TCP", "UDP"], item.protocol))])
       )
     ])
-    error_message = "must be one of: Any, TCP, UDP"
+    error_message = "must be one of: \"Any\", \"TCP\", \"UDP\""
   }
-  # Note: 5 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
